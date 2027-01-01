@@ -12,20 +12,20 @@ use Ttpryg\OrderEngine\Enums\PaymentStatus;
  * Filter opsional untuk pencarian/paginasi order. Semua kondisi bersifat AND;
  * properti yang null diabaikan.
  */
-final class OrderFilter
+final readonly class OrderFilter
 {
     public function __construct(
-        public readonly ?OrderStatus $status = null,
-        public readonly ?DateTimeImmutable $createdFrom = null,
-        public readonly ?DateTimeImmutable $createdTo = null,
-        public readonly ?PaymentStatus $paymentStatus = null
+        public ?OrderStatus $status = null,
+        public ?DateTimeImmutable $createdFrom = null,
+        public ?DateTimeImmutable $createdTo = null,
+        public ?PaymentStatus $paymentStatus = null
     ) {}
 
     public function isEmpty(): bool
     {
-        return ! $this->status instanceof \Ttpryg\OrderEngine\Enums\OrderStatus
-            && ! $this->createdFrom instanceof \DateTimeImmutable
-            && ! $this->createdTo instanceof \DateTimeImmutable
-            && ! $this->paymentStatus instanceof \Ttpryg\OrderEngine\Enums\PaymentStatus;
+        return ! $this->status instanceof OrderStatus
+            && ! $this->createdFrom instanceof DateTimeImmutable
+            && ! $this->createdTo instanceof DateTimeImmutable
+            && ! $this->paymentStatus instanceof PaymentStatus;
     }
 }

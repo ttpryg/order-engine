@@ -8,13 +8,14 @@ use ArrayObject;
 use PDO;
 use PDOException;
 use PDOStatement;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Ttpryg\OrderEngine\Database\DatabaseMigrator;
 
 class DatabaseMigratorTest extends TestCase
 {
     /**
-     * @return array{0: PDO&\PHPUnit\Framework\MockObject\MockObject, 1: ArrayObject<int, string>, 2: ArrayObject<int, string>, 3: PDOStatement&\PHPUnit\Framework\MockObject\MockObject}
+     * @return array{0: PDO&MockObject, 1: ArrayObject<int, string>, 2: ArrayObject<int, string>, 3: PDOStatement&MockObject}
      */
     private function createPdoMock(): array
     {

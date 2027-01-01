@@ -7,8 +7,11 @@ namespace Ttpryg\OrderEngine\Tests\Integration;
 use PHPUnit\Framework\TestCase;
 use Ttpryg\OrderEngine\Entities\Order;
 use Ttpryg\OrderEngine\Entities\OrderItem;
+use Ttpryg\OrderEngine\Repositories\PdoOrderAddressRepository;
+use Ttpryg\OrderEngine\Repositories\PdoOrderHistoryRepository;
 use Ttpryg\OrderEngine\Repositories\PdoOrderItemRepository;
 use Ttpryg\OrderEngine\Repositories\PdoOrderRepository;
+use Ttpryg\OrderEngine\Services\OrderService;
 use Ttpryg\OrderEngine\Tests\Support\QueryLogPdo;
 
 class UpsertRepositoryTest extends TestCase
@@ -142,17 +145,16 @@ class UpsertRepositoryTest extends TestCase
 
     public function test_create_order_with_items_uses_single_bulk_insert(): void
     {
-        $orderService = new \Ttpryg\OrderEngine\Services\OrderService(
+        $orderService = new OrderService(
             $this->orderRepo,
             $this->itemRepo,
-            new \Ttpryg\OrderEngine\Repositories\PdoOrderAddressRepository($this->pdo),
-            new \Ttpryg\OrderEngine\Repositories\PdoOrderHistoryRepository($this->pdo),
+            new PdoOrderAddressRepository($this->pdo),
+            new PdoOrderHistoryRepository($this->pdo),
             pdo: $this->pdo
         );
 
         $this->pdo->resetQueryLog();
         $orderService->createOrder(
-            id: 'ord-upsert-3',
             customerType: 'user',
             customerId: 'user-upsert-3',
             items: [
@@ -160,7 +162,8 @@ class UpsertRepositoryTest extends TestCase
                 $this->makeItem('item-service-2', 'B', 'ord-upsert-3'),
                 $this->makeItem('item-service-3', 'C', 'ord-upsert-3'),
             ],
-            orderNumber: 'ORD-UPSERT-003'
+            orderNumber: 'ORD-UPSERT-003',
+            id: 'ord-upsert-3'
         );
 
         $itemInserts = array_values(array_filter(
@@ -174,12 +177,12 @@ class UpsertRepositoryTest extends TestCase
     private function makeItem(string $id, string $name, string $orderId = 'ord-upsert-1'): OrderItem
     {
         return new OrderItem(
-            id: $id,
             orderId: $orderId,
             productId: 'prod-upsert',
             name: $name,
             quantity: 1,
-            unitPrice: 15000
+            unitPrice: 15000,
+            id: $id
         );
     }
 }

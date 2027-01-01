@@ -27,6 +27,7 @@ In modern ecommerce architectures, managing orders requires strict isolation of 
 - **Multiple Storage Drivers**: Clean separation via PDO (MariaDB, MySQL, SQLite) & In-Memory drivers for ultra-fast testing.
 - **Paginated Customer History**: `paginateByCustomer()` with deterministic ordering and filters for lifecycle status, `created_at` ranges, and a payment view derived from the order status (no payment column stored).
 - **Versioned Schema Migrations**: `MigrationRunner` with an `order_engine_migrations` tracker table — incremental SQL migrations run once, are recorded only after success, and resume safely after failures; `DatabaseMigrator` bootstraps fresh installs from `database/schema.sql`.
+- **ULID Identifiers**: Order, item, address, and history IDs are generated as ULIDs with configurable prefixes (`ord_`, `itm_`, `oad_`, `orh_`) — lexicographically sortable, collision‑resistant, and always 30 characters (4‑char prefix + 26‑char ULID) to fit the `VARCHAR(30)` columns.
 
 ---
 
@@ -261,7 +262,7 @@ Run `database/schema.sql`:
 
 ```sql
 CREATE TABLE IF NOT EXISTS orders (
-    id VARCHAR(36) PRIMARY KEY,
+    id VARCHAR(30) PRIMARY KEY,
     order_number VARCHAR(50) NOT NULL UNIQUE,
     customer_type VARCHAR(50) NOT NULL,
     customer_id VARCHAR(100) NOT NULL,
@@ -283,8 +284,8 @@ CREATE INDEX IF NOT EXISTS idx_orders_status ON orders (status);
 CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at);
 
 CREATE TABLE IF NOT EXISTS order_items (
-    id VARCHAR(36) PRIMARY KEY,
-    order_id VARCHAR(36) NOT NULL,
+    id VARCHAR(30) PRIMARY KEY,
+    order_id VARCHAR(30) NOT NULL,
     product_id VARCHAR(36) NOT NULL,
     variant_id VARCHAR(36) NULL,
     sku VARCHAR(100) NULL,
@@ -302,8 +303,8 @@ CREATE TABLE IF NOT EXISTS order_items (
 CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items (order_id);
 
 CREATE TABLE IF NOT EXISTS order_addresses (
-    id VARCHAR(36) PRIMARY KEY,
-    order_id VARCHAR(36) NOT NULL,
+    id VARCHAR(30) PRIMARY KEY,
+    order_id VARCHAR(30) NOT NULL,
     type VARCHAR(30) NOT NULL,
     name VARCHAR(150) NOT NULL,
     phone VARCHAR(50) NOT NULL,
@@ -321,8 +322,8 @@ CREATE INDEX IF NOT EXISTS idx_order_addresses_order_id ON order_addresses (orde
 CREATE INDEX IF NOT EXISTS idx_order_addresses_type ON order_addresses (order_id, type);
 
 CREATE TABLE IF NOT EXISTS order_histories (
-    id VARCHAR(36) PRIMARY KEY,
-    order_id VARCHAR(36) NOT NULL,
+    id VARCHAR(30) PRIMARY KEY,
+    order_id VARCHAR(30) NOT NULL,
     action VARCHAR(50) NOT NULL,
     from_status VARCHAR(30) NULL,
     to_status VARCHAR(30) NULL,
@@ -397,9 +398,10 @@ use Ttpryg\OrderEngine\Enums\OrderAddressType;
 use Ttpryg\OrderEngine\ValueObjects\Money;
 
 // 1. Create a new Order
+// The id is optional on every entity: when omitted, a ULID with the
+// matching prefix (itm_, oad_, ord_) is generated automatically.
 $item = new OrderItem(
-    id: 'item-001',
-    orderId: 'order-1001',
+    orderId: 'ord_01ARZ3NDEKTSV4RRKVNBZFRS5M',
     productId: 'prod-88',
     sku: 'SKU-LAPTOP-01',
     name: 'Pro Laptop 15-inch',
@@ -408,8 +410,7 @@ $item = new OrderItem(
 );
 
 $shippingAddress = new OrderAddress(
-    id: 'addr-001',
-    orderId: 'order-1001',
+    orderId: 'ord_01ARZ3NDEKTSV4RRKVNBZFRS5M',
     type: OrderAddressType::SHIPPING,
     name: 'Budi Santoso',
     phone: '081234567890',
@@ -420,21 +421,21 @@ $shippingAddress = new OrderAddress(
 );
 
 $order = $orderService->createOrder(
-    id: 'order-1001',
     customerType: 'user',
     customerId: 'usr-55',
     items: [$item],
     addresses: [$shippingAddress],
     shippingTotal: Money::fromDecimal(50000)
 );
+// $order->id is now e.g. "ord_01ARZ3NDEKTSV4RRKVNBZFRS5M"
 
 // Read the exact grand total (e.g. for a payment gateway invoice)
 $paymentAmount = $order->grandTotal()->toDecimal(); // "15050000.00"
 
 // 2. Advance Order Lifecycle Status
-$statusService->confirm('order-1001', actorId: 'admin-1');
-$statusService->process('order-1001', actorId: 'system');
-$statusService->complete('order-1001', actorId: 'system');
+$statusService->confirm($order->id, actorId: 'admin-1');
+$statusService->process($order->id, actorId: 'system');
+$statusService->complete($order->id, actorId: 'system');
 ```
 
 ---

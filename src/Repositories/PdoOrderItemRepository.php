@@ -160,7 +160,6 @@ class PdoOrderItemRepository implements OrderItemRepositoryInterface
     private function mapToEntity(array $row): OrderItem
     {
         return new OrderItem(
-            id: (string) $row['id'],
             orderId: (string) $row['order_id'],
             productId: (string) $row['product_id'],
             variantId: $row['variant_id'] ?? null,
@@ -172,7 +171,8 @@ class PdoOrderItemRepository implements OrderItemRepositoryInterface
             taxTotal: Money::fromDatabaseValue($row['tax_total']),
             subtotal: Money::fromDatabaseValue($row['subtotal']),
             createdAt: ! empty($row['created_at']) ? new DateTimeImmutable($row['created_at']) : null,
-            updatedAt: ! empty($row['updated_at']) ? new DateTimeImmutable($row['updated_at']) : null
+            updatedAt: ! empty($row['updated_at']) ? new DateTimeImmutable($row['updated_at']) : null,
+            id: (string) $row['id']
         );
     }
 }

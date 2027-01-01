@@ -21,6 +21,7 @@ use Ttpryg\OrderEngine\Exceptions\OrderNotFoundException;
 use Ttpryg\OrderEngine\Services\Concerns\ExecutesTransactions;
 use Ttpryg\OrderEngine\ValueObjects\Money;
 use Ttpryg\OrderEngine\ValueObjects\OrderNumber;
+use Ttpryg\OrderEngine\ValueObjects\Ulid;
 
 class OrderService
 {
@@ -46,7 +47,6 @@ class OrderService
      * @param  OrderAddress[]  $addresses
      */
     public function createOrder(
-        string $id,
         string $customerType,
         string $customerId,
         array $items = [],
@@ -57,12 +57,14 @@ class OrderService
         Money|int|float|string $taxTotal = 0,
         Money|int|float|string $shippingTotal = 0,
         ?string $note = null,
-        ?string $actorId = null
+        ?string $actorId = null,
+        ?string $id = null
     ): Order {
+        $resolvedOrderId = $id ?? Ulid::generate(Order::DEFAULT_ID_PREFIX);
         $resolvedOrderNumber = $orderNumber ?? (string) OrderNumber::generate();
 
         $order = new Order(
-            id: $id,
+            id: $resolvedOrderId,
             orderNumber: $resolvedOrderNumber,
             customerType: $customerType,
             customerId: $customerId,
@@ -83,7 +85,6 @@ class OrderService
         }
 
         $history = new OrderHistory(
-            id: 'ord-hist-'.bin2hex(random_bytes(8)),
             orderId: $order->id,
             action: OrderHistoryAction::ORDER_CREATED,
             toStatus: OrderStatus::PENDING,
@@ -100,7 +101,7 @@ class OrderService
             $this->historyRepo->save($history);
         });
 
-        if ($this->eventDispatcher instanceof \Psr\EventDispatcher\EventDispatcherInterface) {
+        if ($this->eventDispatcher instanceof EventDispatcherInterface) {
             $this->eventDispatcher->dispatch(new OrderCreatedEvent($order));
         }
 
@@ -110,7 +111,7 @@ class OrderService
     public function getOrder(string $id): ?Order
     {
         $order = $this->orderRepo->findById($id);
-        if (! $order instanceof \Ttpryg\OrderEngine\Entities\Order) {
+        if (! $order instanceof Order) {
             return null;
         }
 
@@ -125,7 +126,7 @@ class OrderService
     public function getOrderByNumber(string $orderNumber): ?Order
     {
         $order = $this->orderRepo->findByOrderNumber($orderNumber);
-        if (! $order instanceof \Ttpryg\OrderEngine\Entities\Order) {
+        if (! $order instanceof Order) {
             return null;
         }
 
@@ -143,7 +144,6 @@ class OrderService
         $order->addItem($item);
 
         $history = new OrderHistory(
-            id: 'ord-hist-'.bin2hex(random_bytes(8)),
             orderId: $order->id,
             action: OrderHistoryAction::ITEM_ADDED,
             note: "Added item '{$item->name}' (Qty: {$item->quantity()})",
@@ -165,7 +165,6 @@ class OrderService
         $order->removeItem($itemId);
 
         $history = new OrderHistory(
-            id: 'ord-hist-'.bin2hex(random_bytes(8)),
             orderId: $order->id,
             action: OrderHistoryAction::ITEM_REMOVED,
             note: "Removed item ID {$itemId}",
@@ -197,7 +196,6 @@ class OrderService
         }
 
         $history = new OrderHistory(
-            id: 'ord-hist-'.bin2hex(random_bytes(8)),
             orderId: $order->id,
             action: OrderHistoryAction::ITEM_QUANTITY_CHANGED,
             note: "Updated item ID {$itemId} quantity to {$quantity}",
@@ -221,7 +219,6 @@ class OrderService
         $order->addresses[] = $address;
 
         $history = new OrderHistory(
-            id: 'ord-hist-'.bin2hex(random_bytes(8)),
             orderId: $order->id,
             action: OrderHistoryAction::ADDRESS_CHANGED,
             note: "Added address type '{$address->type->value}'",
@@ -251,7 +248,6 @@ class OrderService
         $order->addresses = $updatedAddresses;
 
         $history = new OrderHistory(
-            id: 'ord-hist-'.bin2hex(random_bytes(8)),
             orderId: $order->id,
             action: OrderHistoryAction::ADDRESS_CHANGED,
             note: "Updated address type '{$address->type->value}'",
@@ -269,7 +265,7 @@ class OrderService
     private function getExistingOrder(string $orderId): Order
     {
         $order = $this->getOrder($orderId);
-        if (! $order instanceof \Ttpryg\OrderEngine\Entities\Order) {
+        if (! $order instanceof Order) {
             throw OrderNotFoundException::forId($orderId);
         }
 

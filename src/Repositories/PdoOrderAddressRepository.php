@@ -18,7 +18,7 @@ class PdoOrderAddressRepository implements OrderAddressRepositoryInterface
     {
         $existing = $this->findById($address->id);
 
-        $sql = $existing instanceof \Ttpryg\OrderEngine\Entities\OrderAddress
+        $sql = $existing instanceof OrderAddress
             ? 'UPDATE order_addresses SET order_id = :order_id, type = :type, name = :name, phone = :phone, address = :address, city = :city, province = :province, postal_code = :postal_code, country = :country, updated_at = :updated_at WHERE id = :id'
             : 'INSERT INTO order_addresses (id, order_id, type, name, phone, address, city, province, postal_code, country, created_at, updated_at) VALUES (:id, :order_id, :type, :name, :phone, :address, :city, :province, :postal_code, :country, :created_at, :updated_at)';
 
@@ -83,7 +83,6 @@ class PdoOrderAddressRepository implements OrderAddressRepositoryInterface
     private function mapToEntity(array $row): OrderAddress
     {
         return new OrderAddress(
-            id: (string) $row['id'],
             orderId: (string) $row['order_id'],
             type: (string) $row['type'],
             name: (string) $row['name'],
@@ -94,7 +93,8 @@ class PdoOrderAddressRepository implements OrderAddressRepositoryInterface
             postalCode: (string) $row['postal_code'],
             country: (string) $row['country'],
             createdAt: ! empty($row['created_at']) ? new DateTimeImmutable($row['created_at']) : null,
-            updatedAt: ! empty($row['updated_at']) ? new DateTimeImmutable($row['updated_at']) : null
+            updatedAt: ! empty($row['updated_at']) ? new DateTimeImmutable($row['updated_at']) : null,
+            id: (string) $row['id']
         );
     }
 }

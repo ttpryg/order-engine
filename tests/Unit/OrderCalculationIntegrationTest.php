@@ -39,11 +39,11 @@ class OrderCalculationIntegrationTest extends TestCase
     public function test_injected_calculator_applies_to_created_order_totals(): void
     {
         $order = $this->orderService->createOrder(
-            id: 'ord-calc-1',
             customerType: 'user',
             customerId: 'user-calc-1',
             items: [$this->makeItem('item-calc-1', 'ord-calc-1', quantity: 2)],
-            orderNumber: 'ORD-CALC-001'
+            orderNumber: 'ORD-CALC-001',
+            id: 'ord-calc-1'
         );
 
         // Dasar 2 × Rp 10.000,00 + iuran item Rp 0,50
@@ -56,11 +56,11 @@ class OrderCalculationIntegrationTest extends TestCase
     public function test_injected_calculator_applies_after_rehydration(): void
     {
         $this->orderService->createOrder(
-            id: 'ord-calc-2',
             customerType: 'user',
             customerId: 'user-calc-2',
             items: [$this->makeItem('item-calc-2', 'ord-calc-2', quantity: 2)],
-            orderNumber: 'ORD-CALC-002'
+            orderNumber: 'ORD-CALC-002',
+            id: 'ord-calc-2'
         );
 
         $reloaded = $this->orderService->getOrder('ord-calc-2');
@@ -73,11 +73,11 @@ class OrderCalculationIntegrationTest extends TestCase
     public function test_injected_calculator_applies_after_quantity_change(): void
     {
         $this->orderService->createOrder(
-            id: 'ord-calc-3',
             customerType: 'user',
             customerId: 'user-calc-3',
             items: [$this->makeItem('item-calc-3', 'ord-calc-3', quantity: 2)],
-            orderNumber: 'ORD-CALC-003'
+            orderNumber: 'ORD-CALC-003',
+            id: 'ord-calc-3'
         );
 
         $updated = $this->orderService->updateItemQuantity('ord-calc-3', 'item-calc-3', 3);
@@ -124,12 +124,12 @@ class OrderCalculationIntegrationTest extends TestCase
     private function makeItem(string $id, string $orderId, int $quantity): OrderItem
     {
         return new OrderItem(
-            id: $id,
             orderId: $orderId,
             productId: 'prod-calc',
             name: 'Calculated Product',
             quantity: $quantity,
-            unitPrice: 10000
+            unitPrice: 10000,
+            id: $id
         );
     }
 }

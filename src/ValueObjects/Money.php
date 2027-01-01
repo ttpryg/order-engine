@@ -13,15 +13,15 @@ use InvalidArgumentException;
  * floating-point precision error. Gunakan toDecimal() untuk persistensi
  * (kolom DECIMAL) dan presentation, atau minorUnits() untuk kebutuhan lain.
  */
-final class Money
+final readonly class Money
 {
     private const SCALE = 2;
 
     private const FACTOR = 100;
 
     private function __construct(
-        private readonly int $minorUnits,
-        public readonly string $currency
+        private int $minorUnits,
+        public string $currency
     ) {
         if (! preg_match('/^[A-Z]{3}$/', $currency)) {
             throw new InvalidArgumentException("Invalid ISO 4217 currency code: {$currency}");

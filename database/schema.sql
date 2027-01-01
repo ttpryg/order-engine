@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS orders (
-    id VARCHAR(36) PRIMARY KEY,
+    id VARCHAR(30) PRIMARY KEY,
     order_number VARCHAR(50) NOT NULL UNIQUE,
     customer_type VARCHAR(50) NOT NULL,
     customer_id VARCHAR(100) NOT NULL,
@@ -21,8 +21,8 @@ CREATE INDEX IF NOT EXISTS idx_orders_status ON orders (status);
 CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at);
 
 CREATE TABLE IF NOT EXISTS order_items (
-    id VARCHAR(36) PRIMARY KEY,
-    order_id VARCHAR(36) NOT NULL,
+    id VARCHAR(30) PRIMARY KEY,
+    order_id VARCHAR(30) NOT NULL,
     product_id VARCHAR(36) NOT NULL,
     variant_id VARCHAR(36) NULL,
     sku VARCHAR(100) NULL,
@@ -40,8 +40,8 @@ CREATE TABLE IF NOT EXISTS order_items (
 CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items (order_id);
 
 CREATE TABLE IF NOT EXISTS order_addresses (
-    id VARCHAR(36) PRIMARY KEY,
-    order_id VARCHAR(36) NOT NULL,
+    id VARCHAR(30) PRIMARY KEY,
+    order_id VARCHAR(30) NOT NULL,
     type VARCHAR(30) NOT NULL,
     name VARCHAR(150) NOT NULL,
     phone VARCHAR(50) NOT NULL,
@@ -59,8 +59,8 @@ CREATE INDEX IF NOT EXISTS idx_order_addresses_order_id ON order_addresses (orde
 CREATE INDEX IF NOT EXISTS idx_order_addresses_type ON order_addresses (order_id, type);
 
 CREATE TABLE IF NOT EXISTS order_histories (
-    id VARCHAR(36) PRIMARY KEY,
-    order_id VARCHAR(36) NOT NULL,
+    id VARCHAR(30) PRIMARY KEY,
+    order_id VARCHAR(30) NOT NULL,
     action VARCHAR(50) NOT NULL,
     from_status VARCHAR(30) NULL,
     to_status VARCHAR(30) NULL,

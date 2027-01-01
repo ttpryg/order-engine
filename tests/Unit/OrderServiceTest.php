@@ -46,17 +46,16 @@ class OrderServiceTest extends TestCase
     public function test_create_order_with_product_snapshot_and_addresses(): void
     {
         $item = new OrderItem(
-            id: 'item-101',
             orderId: 'order-101',
             productId: 'prod-500',
             sku: 'SKU-500',
             name: 'Original Product Name',
             quantity: 2,
-            unitPrice: Money::fromDecimal(150000)
+            unitPrice: Money::fromDecimal(150000),
+            id: 'item-101'
         );
 
         $billingAddress = new OrderAddress(
-            id: 'addr-1',
             orderId: 'order-101',
             type: OrderAddressType::BILLING,
             name: 'Budi Santoso',
@@ -64,17 +63,18 @@ class OrderServiceTest extends TestCase
             address: 'Jl. Merdeka No. 10',
             city: 'Jakarta Pusat',
             province: 'DKI Jakarta',
-            postalCode: '10110'
+            postalCode: '10110',
+            id: 'addr-1'
         );
 
         $order = $this->orderService->createOrder(
-            id: 'order-101',
             customerType: 'user',
             customerId: 'user-777',
             items: [$item],
             addresses: [$billingAddress],
             orderNumber: 'ORD-2026-0001',
-            shippingTotal: Money::fromDecimal(20000)
+            shippingTotal: Money::fromDecimal(20000),
+            id: 'order-101'
         );
 
         $this->assertEquals('ORD-2026-0001', $order->orderNumber);
@@ -87,21 +87,38 @@ class OrderServiceTest extends TestCase
         $this->assertTrue($order->items[0]->unitPrice()->equals(Money::fromDecimal(150000)));
     }
 
+    public function test_create_order_generates_ulid_when_id_omitted(): void
+    {
+        $order = $this->orderService->createOrder(
+            customerType: 'user',
+            customerId: 'user-777'
+        );
+
+        $this->assertStringStartsWith('ord_', $order->id);
+        $this->assertSame(30, strlen($order->id));
+        $this->assertSame($order->id, $this->orderRepo->findById($order->id)?->id);
+
+        // Riwayat order_created juga memakai ULID dengan prefix orh_.
+        $histories = $this->historyRepo->findByOrderId($order->id);
+        $this->assertCount(1, $histories);
+        $this->assertStringStartsWith('orh_', $histories[0]->id);
+    }
+
     public function test_add_remove_and_update_items(): void
     {
         $this->orderService->createOrder(
-            id: 'order-102',
             customerType: 'member',
-            customerId: 'M-123'
+            customerId: 'M-123',
+            id: 'order-102'
         );
 
         $item1 = new OrderItem(
-            id: 'item-201',
             orderId: 'order-102',
             productId: 'prod-1',
             name: 'Item A',
             quantity: 1,
-            unitPrice: Money::fromDecimal(50000)
+            unitPrice: Money::fromDecimal(50000),
+            id: 'item-201'
         );
 
         $this->orderService->addItem('order-102', $item1);

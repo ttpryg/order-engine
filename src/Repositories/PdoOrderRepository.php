@@ -10,6 +10,7 @@ use PDOException;
 use Ttpryg\OrderEngine\Contracts\OrderRepositoryInterface;
 use Ttpryg\OrderEngine\Entities\Order;
 use Ttpryg\OrderEngine\Enums\OrderStatus;
+use Ttpryg\OrderEngine\Enums\PaymentStatus;
 use Ttpryg\OrderEngine\Exceptions\ConcurrencyException;
 use Ttpryg\OrderEngine\Repositories\Concerns\NormalizesPagination;
 use Ttpryg\OrderEngine\Repositories\Concerns\ResolvesDatabaseDriver;
@@ -231,12 +232,12 @@ class PdoOrderRepository implements OrderRepositoryInterface
             'customer_id' => $customerId,
         ];
 
-        if ($filter->status instanceof \Ttpryg\OrderEngine\Enums\OrderStatus) {
+        if ($filter->status instanceof OrderStatus) {
             $where .= ' AND status = :status';
             $params['status'] = $filter->status->value;
         }
 
-        if ($filter->paymentStatus instanceof \Ttpryg\OrderEngine\Enums\PaymentStatus) {
+        if ($filter->paymentStatus instanceof PaymentStatus) {
             $placeholders = [];
             foreach ($filter->paymentStatus->orderStatuses() as $index => $status) {
                 $key = "payment_status_{$index}";
@@ -246,12 +247,12 @@ class PdoOrderRepository implements OrderRepositoryInterface
             $where .= ' AND status IN ('.implode(', ', $placeholders).')';
         }
 
-        if ($filter->createdFrom instanceof \DateTimeImmutable) {
+        if ($filter->createdFrom instanceof DateTimeImmutable) {
             $where .= ' AND created_at >= :created_from';
             $params['created_from'] = $filter->createdFrom->format('Y-m-d H:i:s');
         }
 
-        if ($filter->createdTo instanceof \DateTimeImmutable) {
+        if ($filter->createdTo instanceof DateTimeImmutable) {
             $where .= ' AND created_at <= :created_to';
             $params['created_to'] = $filter->createdTo->format('Y-m-d H:i:s');
         }

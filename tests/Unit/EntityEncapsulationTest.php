@@ -52,14 +52,14 @@ class EntityEncapsulationTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('quantity must be at least 1');
 
-        new OrderItem(id: 'item-1', orderId: 'ord-1', productId: 'prod-1', quantity: 0);
+        new OrderItem(orderId: 'ord-1', productId: 'prod-1', quantity: 0, id: 'item-1');
     }
 
     public function test_item_rejects_negative_quantity_at_construction(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
-        new OrderItem(id: 'item-2', orderId: 'ord-1', productId: 'prod-1', quantity: -5);
+        new OrderItem(orderId: 'ord-1', productId: 'prod-1', quantity: -5, id: 'item-2');
     }
 
     public function test_update_quantity_rejects_zero(): void
@@ -118,11 +118,11 @@ class EntityEncapsulationTest extends TestCase
     public function test_constructor_normalizes_money_and_exposes_immutable_getters(): void
     {
         $item = new OrderItem(
-            id: 'item-money',
             orderId: 'ord-money',
             productId: 'prod-money',
             quantity: 2,
-            unitPrice: 10000
+            unitPrice: 10000,
+            id: 'item-money'
         );
 
         $this->assertSame('10000.00', $item->unitPrice()->toDecimal());
@@ -137,22 +137,22 @@ class EntityEncapsulationTest extends TestCase
     private function makeItem(int $quantity): OrderItem
     {
         return new OrderItem(
-            id: 'item-guard',
             orderId: 'ord-guard',
             productId: 'prod-guard',
             quantity: $quantity,
-            unitPrice: 10000
+            unitPrice: 10000,
+            id: 'item-guard'
         );
     }
 
     private function makeOrderWithItem(?OrderItem &$item): Order
     {
         $item = new OrderItem(
-            id: 'item-order-guard',
             orderId: 'ord-order-guard',
             productId: 'prod-order-guard',
             quantity: 1,
-            unitPrice: 10000
+            unitPrice: 10000,
+            id: 'item-order-guard'
         );
 
         $order = new Order(

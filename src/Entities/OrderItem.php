@@ -8,9 +8,15 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use Ttpryg\OrderEngine\Services\OrderCalculationService;
 use Ttpryg\OrderEngine\ValueObjects\Money;
+use Ttpryg\OrderEngine\ValueObjects\Ulid;
 
 class OrderItem
 {
+    /** Prefix ULID bawaan untuk id item (maksimal 4 karakter). */
+    public const DEFAULT_ID_PREFIX = 'itm_';
+
+    public readonly string $id;
+
     private Money $unitPrice;
 
     private Money $discountTotal;
@@ -24,7 +30,6 @@ class OrderItem
     private ?OrderCalculationService $calculationService = null;
 
     public function __construct(
-        public readonly string $id,
         public readonly string $orderId,
         public readonly string $productId,
         public ?string $variantId = null,
@@ -36,8 +41,11 @@ class OrderItem
         Money|int|float|string|null $taxTotal = null,
         Money|int|float|string|null $subtotal = null,
         public ?DateTimeImmutable $createdAt = null,
-        public ?DateTimeImmutable $updatedAt = null
+        public ?DateTimeImmutable $updatedAt = null,
+        ?string $id = null
     ) {
+        $this->id = $id ?? Ulid::generate(self::DEFAULT_ID_PREFIX);
+
         if ($quantity < 1) {
             throw new InvalidArgumentException("Order item quantity must be at least 1, got {$quantity}.");
         }

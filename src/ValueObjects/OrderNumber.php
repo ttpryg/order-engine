@@ -6,9 +6,9 @@ namespace Ttpryg\OrderEngine\ValueObjects;
 
 use InvalidArgumentException;
 
-final class OrderNumber implements \Stringable
+final readonly class OrderNumber implements \Stringable
 {
-    public function __construct(public readonly string $value)
+    public function __construct(public string $value)
     {
         if (trim($value) === '') {
             throw new InvalidArgumentException('Order number cannot be empty.');

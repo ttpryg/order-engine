@@ -48,21 +48,21 @@ class OrderCalculationServiceTest extends TestCase
     public function test_calculate_subtotal_and_grand_total(): void
     {
         $item1 = new OrderItem(
-            id: 'item-1',
             orderId: 'ord-1',
             productId: 'prod-1',
             name: 'Product A',
             quantity: 2,
-            unitPrice: Money::fromDecimal(100000)
+            unitPrice: Money::fromDecimal(100000),
+            id: 'item-1'
         );
 
         $item2 = new OrderItem(
-            id: 'item-2',
             orderId: 'ord-1',
             productId: 'prod-2',
             name: 'Product B',
             quantity: 1,
-            unitPrice: Money::fromDecimal(50000)
+            unitPrice: Money::fromDecimal(50000),
+            id: 'item-2'
         );
 
         $subtotal = $this->calculator->calculateSubtotal([$item1, $item2]);
