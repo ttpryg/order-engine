@@ -47,7 +47,6 @@ class PdoOrderHistoryRepository implements OrderHistoryRepositoryInterface
     private function mapToEntity(array $row): OrderHistory
     {
         return new OrderHistory(
-            id: (string) $row['id'],
             orderId: (string) $row['order_id'],
             action: (string) $row['action'],
             fromStatus: ! empty($row['from_status']) ? (string) $row['from_status'] : null,
@@ -56,7 +55,8 @@ class PdoOrderHistoryRepository implements OrderHistoryRepositoryInterface
             referenceId: $row['reference_id'] ?? null,
             note: $row['note'] ?? null,
             actorId: $row['actor_id'] ?? null,
-            createdAt: ! empty($row['created_at']) ? new DateTimeImmutable($row['created_at']) : null
+            createdAt: ! empty($row['created_at']) ? new DateTimeImmutable($row['created_at']) : null,
+            id: (string) $row['id']
         );
     }
 }

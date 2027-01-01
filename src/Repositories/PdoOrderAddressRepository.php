@@ -83,7 +83,6 @@ class PdoOrderAddressRepository implements OrderAddressRepositoryInterface
     private function mapToEntity(array $row): OrderAddress
     {
         return new OrderAddress(
-            id: (string) $row['id'],
             orderId: (string) $row['order_id'],
             type: (string) $row['type'],
             name: (string) $row['name'],
@@ -94,7 +93,8 @@ class PdoOrderAddressRepository implements OrderAddressRepositoryInterface
             postalCode: (string) $row['postal_code'],
             country: (string) $row['country'],
             createdAt: ! empty($row['created_at']) ? new DateTimeImmutable($row['created_at']) : null,
-            updatedAt: ! empty($row['updated_at']) ? new DateTimeImmutable($row['updated_at']) : null
+            updatedAt: ! empty($row['updated_at']) ? new DateTimeImmutable($row['updated_at']) : null,
+            id: (string) $row['id']
         );
     }
 }

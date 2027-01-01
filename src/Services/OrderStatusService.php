@@ -57,7 +57,6 @@ class OrderStatusService
         $order->updatedAt = new DateTimeImmutable;
 
         $history = new OrderHistory(
-            id: 'ord-hist-'.bin2hex(random_bytes(8)),
             orderId: $order->id,
             action: OrderHistoryAction::STATUS_CHANGED,
             fromStatus: $fromStatus,

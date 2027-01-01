@@ -44,10 +44,10 @@ class OrderStatusServiceTransactionTest extends TestCase
         );
 
         $orderService->createOrder(
-            id: 'ord-tx-1',
             customerType: 'user',
             customerId: 'user-tx-1',
-            orderNumber: 'ORD-TX-001'
+            orderNumber: 'ORD-TX-001',
+            id: 'ord-tx-1'
         );
     }
 

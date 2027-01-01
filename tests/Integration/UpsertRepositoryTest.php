@@ -152,7 +152,6 @@ class UpsertRepositoryTest extends TestCase
 
         $this->pdo->resetQueryLog();
         $orderService->createOrder(
-            id: 'ord-upsert-3',
             customerType: 'user',
             customerId: 'user-upsert-3',
             items: [
@@ -160,7 +159,8 @@ class UpsertRepositoryTest extends TestCase
                 $this->makeItem('item-service-2', 'B', 'ord-upsert-3'),
                 $this->makeItem('item-service-3', 'C', 'ord-upsert-3'),
             ],
-            orderNumber: 'ORD-UPSERT-003'
+            orderNumber: 'ORD-UPSERT-003',
+            id: 'ord-upsert-3'
         );
 
         $itemInserts = array_values(array_filter(
@@ -174,12 +174,12 @@ class UpsertRepositoryTest extends TestCase
     private function makeItem(string $id, string $name, string $orderId = 'ord-upsert-1'): OrderItem
     {
         return new OrderItem(
-            id: $id,
             orderId: $orderId,
             productId: 'prod-upsert',
             name: $name,
             quantity: 1,
-            unitPrice: 15000
+            unitPrice: 15000,
+            id: $id
         );
     }
 }

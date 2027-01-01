@@ -11,6 +11,9 @@ use Ttpryg\OrderEngine\ValueObjects\Money;
 
 class Order
 {
+    /** Prefix ULID bawaan untuk id order (maksimal 4 karakter). */
+    public const DEFAULT_ID_PREFIX = 'ord_';
+
     public OrderStatus $status;
 
     private Money $subtotal;

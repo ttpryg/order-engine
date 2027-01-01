@@ -41,11 +41,11 @@ class OptimisticLockingTest extends TestCase
         );
 
         $this->orderService->createOrder(
-            id: 'ord-lock-1',
             customerType: 'user',
             customerId: 'user-lock-1',
             orderNumber: 'ORD-LOCK-001',
-            shippingTotal: Money::fromDecimal(10000)
+            shippingTotal: Money::fromDecimal(10000),
+            id: 'ord-lock-1'
         );
     }
 

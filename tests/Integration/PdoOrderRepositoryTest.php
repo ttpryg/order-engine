@@ -57,17 +57,16 @@ class PdoOrderRepositoryTest extends TestCase
     public function test_save_and_find_order_with_pdo(): void
     {
         $item = new OrderItem(
-            id: 'item-pdo-1',
             orderId: 'ord-pdo-1',
             productId: 'prod-pdo-100',
             sku: 'SKU-PDO',
             name: 'Pdo Laptop',
             quantity: 1,
-            unitPrice: Money::fromDecimal(12000000)
+            unitPrice: Money::fromDecimal(12000000),
+            id: 'item-pdo-1'
         );
 
         $shippingAddress = new OrderAddress(
-            id: 'addr-pdo-1',
             orderId: 'ord-pdo-1',
             type: OrderAddressType::SHIPPING,
             name: 'Jane Doe',
@@ -75,17 +74,18 @@ class PdoOrderRepositoryTest extends TestCase
             address: 'Jl. Malioboro No. 5',
             city: 'Yogyakarta',
             province: 'DI Yogyakarta',
-            postalCode: '55213'
+            postalCode: '55213',
+            id: 'addr-pdo-1'
         );
 
         $this->orderService->createOrder(
-            id: 'ord-pdo-1',
             customerType: 'user',
             customerId: 'user-sqlite-1',
             items: [$item],
             addresses: [$shippingAddress],
             orderNumber: 'ORD-SQLITE-001',
-            shippingTotal: Money::fromDecimal(25000)
+            shippingTotal: Money::fromDecimal(25000),
+            id: 'ord-pdo-1'
         );
 
         $fetched = $this->orderService->getOrderByNumber('ORD-SQLITE-001');
@@ -115,12 +115,12 @@ class PdoOrderRepositoryTest extends TestCase
         $this->pdo->beginTransaction();
         try {
             $item = new OrderItem(
-                id: 'item-fail-1',
                 orderId: 'ord-fail-1',
                 productId: 'p-1',
                 name: 'Test Item',
                 quantity: 1,
-                unitPrice: Money::fromDecimal(10)
+                unitPrice: Money::fromDecimal(10),
+                id: 'item-fail-1'
             );
             $this->itemRepo->save($item);
 
