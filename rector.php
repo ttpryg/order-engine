@@ -9,6 +9,6 @@ return RectorConfig::configure()
         __DIR__.'/src',
         __DIR__.'/tests',
     ])
-    ->withPhpSets() // otomatis mengikuti versi PHP di composer.json
+    ->withPhpSets()
     ->withCodeQualityLevel(0)
     ->withDeadCodeLevel(0);
