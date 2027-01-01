@@ -9,17 +9,17 @@ namespace Ttpryg\OrderEngine\ValueObjects;
  *
  * @template T
  */
-final class PaginatedResult
+final readonly class PaginatedResult
 {
     /**
      * @param  list<T>  $items
      */
     public function __construct(
-        public readonly array $items,
-        public readonly int $page,
-        public readonly int $perPage,
-        public readonly int $total,
-        public readonly int $totalPages
+        public array $items,
+        public int $page,
+        public int $perPage,
+        public int $total,
+        public int $totalPages
     ) {}
 
     public function hasMore(): bool

@@ -18,7 +18,7 @@ class PdoOrderAddressRepository implements OrderAddressRepositoryInterface
     {
         $existing = $this->findById($address->id);
 
-        $sql = $existing instanceof \Ttpryg\OrderEngine\Entities\OrderAddress
+        $sql = $existing instanceof OrderAddress
             ? 'UPDATE order_addresses SET order_id = :order_id, type = :type, name = :name, phone = :phone, address = :address, city = :city, province = :province, postal_code = :postal_code, country = :country, updated_at = :updated_at WHERE id = :id'
             : 'INSERT INTO order_addresses (id, order_id, type, name, phone, address, city, province, postal_code, country, created_at, updated_at) VALUES (:id, :order_id, :type, :name, :phone, :address, :city, :province, :postal_code, :country, :created_at, :updated_at)';
 

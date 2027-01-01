@@ -101,7 +101,7 @@ class OrderService
             $this->historyRepo->save($history);
         });
 
-        if ($this->eventDispatcher instanceof \Psr\EventDispatcher\EventDispatcherInterface) {
+        if ($this->eventDispatcher instanceof EventDispatcherInterface) {
             $this->eventDispatcher->dispatch(new OrderCreatedEvent($order));
         }
 
@@ -111,7 +111,7 @@ class OrderService
     public function getOrder(string $id): ?Order
     {
         $order = $this->orderRepo->findById($id);
-        if (! $order instanceof \Ttpryg\OrderEngine\Entities\Order) {
+        if (! $order instanceof Order) {
             return null;
         }
 
@@ -126,7 +126,7 @@ class OrderService
     public function getOrderByNumber(string $orderNumber): ?Order
     {
         $order = $this->orderRepo->findByOrderNumber($orderNumber);
-        if (! $order instanceof \Ttpryg\OrderEngine\Entities\Order) {
+        if (! $order instanceof Order) {
             return null;
         }
 
@@ -265,7 +265,7 @@ class OrderService
     private function getExistingOrder(string $orderId): Order
     {
         $order = $this->getOrder($orderId);
-        if (! $order instanceof \Ttpryg\OrderEngine\Entities\Order) {
+        if (! $order instanceof Order) {
             throw OrderNotFoundException::forId($orderId);
         }
 

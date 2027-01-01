@@ -74,7 +74,7 @@ class OrderStatusService
             $this->historyRepo->save($history);
         });
 
-        if ($this->eventDispatcher instanceof \Psr\EventDispatcher\EventDispatcherInterface) {
+        if ($this->eventDispatcher instanceof EventDispatcherInterface) {
             $this->eventDispatcher->dispatch(new OrderStatusChangedEvent($order, $fromStatus, $targetStatus));
 
             match ($targetStatus) {
@@ -128,7 +128,7 @@ class OrderStatusService
     private function getExistingOrder(string $orderId): Order
     {
         $order = $this->orderRepo->findById($orderId);
-        if (! $order instanceof \Ttpryg\OrderEngine\Entities\Order) {
+        if (! $order instanceof Order) {
             throw OrderNotFoundException::forId($orderId);
         }
 

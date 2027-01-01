@@ -6,6 +6,8 @@ namespace Ttpryg\OrderEngine\Repositories;
 
 use Ttpryg\OrderEngine\Contracts\OrderRepositoryInterface;
 use Ttpryg\OrderEngine\Entities\Order;
+use Ttpryg\OrderEngine\Enums\OrderStatus;
+use Ttpryg\OrderEngine\Enums\PaymentStatus;
 use Ttpryg\OrderEngine\Repositories\Concerns\NormalizesPagination;
 use Ttpryg\OrderEngine\ValueObjects\OrderFilter;
 use Ttpryg\OrderEngine\ValueObjects\PaginatedResult;
@@ -93,11 +95,11 @@ class MemoryOrderRepository implements OrderRepositoryInterface
 
     private function matchesFilter(Order $order, OrderFilter $filter): bool
     {
-        if ($filter->status instanceof \Ttpryg\OrderEngine\Enums\OrderStatus && $order->status !== $filter->status) {
+        if ($filter->status instanceof OrderStatus && $order->status !== $filter->status) {
             return false;
         }
 
-        if ($filter->paymentStatus instanceof \Ttpryg\OrderEngine\Enums\PaymentStatus
+        if ($filter->paymentStatus instanceof PaymentStatus
             && ! in_array($order->status, $filter->paymentStatus->orderStatuses(), true)) {
             return false;
         }
