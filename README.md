@@ -1,6 +1,6 @@
 # OrderEngine Library (`ttpryg/order-engine`)
 
-`ttpryg/order-engine` is a framework-agnostic standalone PHP 8.1+ Order Engine library designed to handle order lifecycle management, product snapshot preservation, address management, append-only order history, domain events, order calculations, and PDO persistence cleanly without coupling to any specific framework or external domain.
+`ttpryg/order-engine` is a framework-agnostic standalone PHP 8.2+ Order Engine library designed to handle order lifecycle management, product snapshot preservation, address management, append-only order history, domain events, order calculations, and PDO persistence cleanly without coupling to any specific framework or external domain.
 
 ---
 
@@ -14,7 +14,7 @@ In modern ecommerce architectures, managing orders requires strict isolation of 
 
 ## 🚀 2. Features
 
-- **Framework Agnostic**: Pure PHP 8.1+ with zero framework dependencies.
+- **Framework Agnostic**: Pure PHP 8.2+ with zero framework dependencies.
 - **Strict Domain Boundaries**: Uses generic references (`customer_type` / `customer_id`, `reference_type` / `reference_id`) instead of foreign key dependencies.
 - **Product & Address Snapshotting**: Immutable historical data preservation at checkout time (`name`, `sku`, `unit_price`, shipping/billing addresses).
 - **Strict Order Lifecycle**: Enforces valid status state machine transitions (`pending`, `confirmed`, `processing`, `completed`, `cancelled`, `refunded`).
